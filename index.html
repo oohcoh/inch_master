@@ -2,103 +2,106 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>단위 변환 연습</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: #f5f5f7;
+    /* 상단 정렬 — 키보드 올라와도 위쪽 요소는 안 밀림 */
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     min-height: 100vh;
-    padding: 2rem;
+    padding: 16px 12px;
   }
   .container {
     background: #ffffff;
     border-radius: 18px;
     box-shadow: 0 2px 20px rgba(0,0,0,0.08);
-    padding: 3rem 2.5rem;
+    padding: 20px 20px 24px;
     width: 100%;
     max-width: 480px;
-    min-height: 420px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
   }
   .screen { display: none; width: 100%; flex-direction: column; align-items: center; }
   .screen.active { display: flex; }
 
-  h1 { font-size: 24px; font-weight: 600; color: #1d1d1f; margin-bottom: 2rem; text-align: center; }
-  h2 { font-size: 20px; font-weight: 600; color: #1d1d1f; margin-bottom: 1.5rem; text-align: center; }
+  h1 { font-size: 20px; font-weight: 600; color: #1d1d1f; margin-bottom: 14px; text-align: center; }
+  h2 { font-size: 18px; font-weight: 600; color: #1d1d1f; margin-bottom: 12px; text-align: center; }
 
-  /* 토글 버튼 */
-  .toggle-group { display: flex; gap: 12px; margin-bottom: 2rem; }
+  /* 토글 버튼 — 줄바꿈 절대 금지 */
+  .toggle-group { display: flex; gap: 8px; margin-bottom: 14px; width: 100%; }
   .toggle-btn {
-    padding: 12px 22px; border-radius: 12px; border: 1.5px solid #d1d1d6;
-    background: #ffffff; color: #6e6e73; font-size: 15px; font-weight: 500;
+    flex: 1;
+    padding: 10px 6px;        /* 좌우 패딩 최소화 */
+    border-radius: 10px;
+    border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #6e6e73;
+    font-size: 14px; font-weight: 500;
     cursor: pointer; transition: all 0.15s; font-family: inherit;
+    white-space: nowrap;      /* 줄바꿈 방지 */
+    text-align: center;
   }
   .toggle-btn.selected { background: #e8f1ff; color: #0066cc; border-color: #0066cc; }
-  .toggle-btn:hover:not(.selected) { background: #f5f5f7; }
 
   /* 시간 설정 */
-  .time-setting { width: 100%; margin-bottom: 2rem; }
-  .time-setting-label { font-size: 13px; color: #8e8e93; margin-bottom: 10px; text-align: center; }
-  .time-options { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .time-setting { width: 100%; margin-bottom: 14px; }
+  .time-setting-label { font-size: 12px; color: #8e8e93; margin-bottom: 8px; text-align: center; }
+  .time-options { display: flex; gap: 6px; justify-content: center; }
   .time-btn {
-    padding: 8px 18px; border-radius: 20px; border: 1.5px solid #d1d1d6;
-    background: #ffffff; color: #6e6e73; font-size: 14px; font-weight: 500;
+    flex: 1;
+    padding: 7px 4px; border-radius: 18px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #6e6e73; font-size: 13px; font-weight: 500;
     cursor: pointer; transition: all 0.15s; font-family: inherit;
+    white-space: nowrap; text-align: center;
   }
   .time-btn.selected { background: #e8f1ff; color: #0066cc; border-color: #0066cc; }
-  .time-btn:hover:not(.selected) { background: #f5f5f7; }
 
   /* 공통 버튼 */
   .primary-btn {
-    padding: 13px 48px; border-radius: 12px; border: none;
+    padding: 12px 40px; border-radius: 12px; border: none;
     background: #0066cc; color: #ffffff; font-size: 16px; font-weight: 600;
     cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
-  .primary-btn:hover { background: #0055aa; }
-  .primary-btn:active { transform: scale(0.97); }
+  .primary-btn:active { transform: scale(0.97); background: #0055aa; }
   .secondary-btn {
-    padding: 12px 28px; border-radius: 12px; border: 1.5px solid #d1d1d6;
-    background: #ffffff; color: #1d1d1f; font-size: 15px; font-weight: 500;
+    padding: 11px 24px; border-radius: 12px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #1d1d1f; font-size: 14px; font-weight: 500;
     cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
-  .secondary-btn:hover { background: #f5f5f7; }
-  .secondary-btn:active { transform: scale(0.97); }
+  .secondary-btn:active { transform: scale(0.97); background: #f5f5f7; }
   .stop-btn {
-    padding: 8px 20px; border-radius: 10px; border: 1.5px solid #d1d1d6;
-    background: #ffffff; color: #6e6e73; font-size: 14px; font-weight: 500;
+    padding: 6px 14px; border-radius: 8px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #6e6e73; font-size: 13px; font-weight: 500;
     cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
-  .stop-btn:hover { background: #fff0f0; color: #ff3b30; border-color: #ff3b30; }
-  .stop-btn:active { transform: scale(0.97); }
+  .stop-btn:active { background: #fff0f0; color: #ff3b30; border-color: #ff3b30; }
 
   /* 타이머 */
-  .practice-header { width: 100%; display: flex; flex-direction: column; margin-bottom: 0.5rem; }
-  .header-top { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-  .timer-bar-bg { width: 100%; height: 6px; background: #e5e5ea; border-radius: 3px; overflow: hidden; }
+  .practice-header { width: 100%; display: flex; flex-direction: column; margin-bottom: 6px; }
+  .header-top { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  .timer-bar-bg { width: 100%; height: 5px; background: #e5e5ea; border-radius: 3px; overflow: hidden; }
   .timer-bar { height: 100%; background: #0066cc; border-radius: 3px; transition: width 1s linear, background 0.5s; }
-  .timer-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; margin-top: 6px; }
-  .timer-text { font-size: 14px; color: #6e6e73; }
-  .progress-text { font-size: 14px; color: #6e6e73; font-weight: 500; }
+  .timer-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; margin-top: 5px; }
+  .timer-text { font-size: 13px; color: #6e6e73; }
+  .progress-text { font-size: 13px; color: #6e6e73; font-weight: 500; }
 
   /* 문제 박스 */
   .problem-box {
-    background: #f5f5f7; border-radius: 16px; padding: 2rem 3rem;
-    margin-bottom: 1.75rem; text-align: center; width: 100%;
+    background: #f5f5f7; border-radius: 14px;
+    padding: 14px 20px;
+    margin-bottom: 14px; text-align: center; width: 100%;
   }
-  .problem-label { font-size: 13px; color: #8e8e93; margin-bottom: 8px; }
-  .problem-value { font-size: 34px; font-weight: 600; color: #1d1d1f; }
+  .problem-label { font-size: 12px; color: #8e8e93; margin-bottom: 6px; }
+  .problem-value { font-size: 30px; font-weight: 600; color: #1d1d1f; }
 
   /* 입력 공통 */
   input[type="number"] {
-    padding: 11px 14px; font-size: 20px; font-weight: 500; border-radius: 10px;
+    padding: 10px 12px; font-size: 20px; font-weight: 500; border-radius: 10px;
     border: 1.5px solid #d1d1d6; background: #ffffff; color: #1d1d1f;
     font-family: inherit; text-align: right;
     -moz-appearance: textfield; appearance: textfield; transition: border-color 0.15s;
@@ -108,44 +111,43 @@
   input[type="number"]:focus { outline: none; border-color: #0066cc; box-shadow: 0 0 0 3px rgba(0,102,204,0.12); }
 
   /* 인치→센치 입력 */
-  .answer-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
-  #answer-cm { width: 130px; }
-  .unit-label { font-size: 15px; color: #6e6e73; }
+  .answer-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  #answer-cm { width: 120px; }
+  .unit-label { font-size: 14px; color: #6e6e73; }
 
   /* 센치→인치 입력 */
-  .inch-answer-row { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; justify-content: center; }
-  #answer-whole { width: 90px; }
-  .inch-unit { font-size: 15px; color: #6e6e73; white-space: nowrap; }
+  .inch-answer-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: nowrap; justify-content: center; }
+  #answer-whole { width: 80px; }
+  .inch-unit { font-size: 14px; color: #6e6e73; white-space: nowrap; }
   .frac-select {
-    padding: 11px 10px; font-size: 16px; font-weight: 500; border-radius: 10px;
+    padding: 10px 6px; font-size: 15px; font-weight: 500; border-radius: 10px;
     border: 1.5px solid #d1d1d6; background: #ffffff; color: #1d1d1f;
     font-family: inherit; cursor: pointer; transition: border-color 0.15s;
   }
   .frac-select:focus { outline: none; border-color: #0066cc; box-shadow: 0 0 0 3px rgba(0,102,204,0.12); }
 
   .confirm-btn {
-    padding: 11px 22px; border-radius: 10px; border: 1.5px solid #d1d1d6;
-    background: #ffffff; color: #1d1d1f; font-size: 15px; font-weight: 500;
+    padding: 10px 18px; border-radius: 10px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #1d1d1f; font-size: 14px; font-weight: 500;
     cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
-  .confirm-btn:hover { background: #f5f5f7; }
-  .confirm-btn:active { transform: scale(0.97); }
+  .confirm-btn:active { background: #f5f5f7; transform: scale(0.97); }
 
   /* 피드백 */
-  .feedback { font-size: 14px; min-height: 22px; text-align: center; font-weight: 500; }
+  .feedback { font-size: 13px; min-height: 20px; text-align: center; font-weight: 500; }
   .feedback.correct { color: #34c759; }
   .feedback.wrong { color: #ff3b30; }
-  .hint-text { font-size: 12px; color: #8e8e93; margin-top: 6px; text-align: center; min-height: 18px; }
+  .hint-text { font-size: 11px; color: #8e8e93; margin-top: 4px; text-align: center; min-height: 16px; }
 
   /* 결과 */
-  .score-box { text-align: center; margin-bottom: 2rem; }
-  .score-num { font-size: 64px; font-weight: 700; color: #0066cc; }
-  .score-label { font-size: 16px; color: #6e6e73; margin-top: 6px; }
+  .score-box { text-align: center; margin-bottom: 16px; }
+  .score-num { font-size: 56px; font-weight: 700; color: #0066cc; }
+  .score-label { font-size: 15px; color: #6e6e73; margin-top: 4px; }
   .mode-badge {
-    font-size: 13px; color: #0066cc; background: #e8f1ff;
-    padding: 4px 14px; border-radius: 20px; margin-bottom: 2rem;
+    font-size: 12px; color: #0066cc; background: #e8f1ff;
+    padding: 4px 14px; border-radius: 20px; margin-bottom: 16px;
   }
-  .action-row { display: flex; gap: 12px; }
+  .action-row { display: flex; gap: 10px; }
 </style>
 </head>
 <body>
@@ -190,14 +192,14 @@
 
     <!-- 인치→센치: 정수 cm 입력 -->
     <div class="answer-row" id="row-inch-to-cm">
-      <input type="number" id="answer-cm" min="0" max="150" step="1" />
+      <input type="number" id="answer-cm" min="0" max="150" step="1" inputmode="numeric" />
       <span class="unit-label">cm</span>
       <button class="confirm-btn" onclick="checkAnswer()">확인</button>
     </div>
 
     <!-- 센치→인치: 정수 + 분수 드롭다운 -->
     <div class="inch-answer-row" id="row-cm-to-inch" style="display:none;">
-      <input type="number" id="answer-whole" min="0" max="59" step="1" />
+      <input type="number" id="answer-whole" min="0" max="59" step="1" inputmode="numeric" />
       <span class="inch-unit">인치</span>
       <select class="frac-select" id="answer-frac">
         <option value="0">0 (없음)</option>
@@ -243,8 +245,6 @@
     {num:3, den:4,  val:3/4},
     {num:7, den:8,  val:7/8}
   ];
-  // 드롭다운에서 선택 가능한 분수 (0 포함)
-  const FRAC_OPTIONS = [0, 1/8, 1/4, 3/8, 1/2, 5/8, 3/4, 7/8];
 
   const INCH_TO_CM = 2.54;
 
@@ -255,8 +255,6 @@
   let correctInchVal = 0;
   let currentHint = '';
   let score = 0;
-
-  // ---------- 메인화면 ----------
 
   function selectMode(m) {
     mode = m;
@@ -271,11 +269,8 @@
     });
   }
 
-  // ---------- 문제 생성 ----------
-
   function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
-  // 1/8 단위 분수 중 가장 가까운 것 반환 (0 포함)
   function closestFrac(fracPart) {
     let best = FRACTIONS[0];
     let bestDiff = Math.abs(fracPart - FRACTIONS[0].val);
@@ -291,22 +286,15 @@
     return `${f.num}/${f.den}`;
   }
 
-  // 센치→인치 문제 풀(pool) 생성
-  // 풀 1: 0~150 자연수 cm
-  // 풀 2: 0인치 ~ 59인치를 1/8 단위로 (정수 whole=0..59, frac=0..7/8) → cm 소수점 2자리
   function buildCmToInchPool() {
     const pool = [];
-    // 풀 1: 자연수 cm (0~150)
     for (let cm = 0; cm <= 150; cm++) {
       pool.push({ type: 'natural', cm: cm });
     }
-    // 풀 2: 1/8 인치 단위 (whole 0~59, frac 8종)
     for (let w = 0; w <= 59; w++) {
       for (let fi = 0; fi < FRACTIONS.length; fi++) {
         const inchVal = w + FRACTIONS[fi].val;
         const cmVal = inchVal * INCH_TO_CM;
-        // 자연수와 겹치는 경우(소수점 없는 경우) 제외 — 풀 1에 이미 있음
-        // (cmVal이 정수면 자연수 풀과 중복되므로 풀 2에서는 제외)
         const isInteger = Math.abs(cmVal - Math.round(cmVal)) < 0.001;
         if (!isInteger) {
           pool.push({ type: 'inch', inchWhole: w, inchFrac: FRACTIONS[fi], inchVal: inchVal, cm: cmVal });
@@ -324,11 +312,10 @@
     document.getElementById('feedback').className = 'feedback';
 
     if (mode === 'inch-to-cm') {
-      // 인치→센치: whole 0~59, frac 1/8~7/8, 150cm 이하
       let whole, frac, inchVal, cmVal;
       do {
         whole = randInt(0, 59);
-        frac = FRACTIONS[randInt(1, 7)]; // 분수 부분은 1/8~7/8
+        frac = FRACTIONS[randInt(1, 7)];
         inchVal = whole + frac.val;
         cmVal = inchVal * INCH_TO_CM;
       } while (cmVal > 150);
@@ -343,26 +330,21 @@
 
       const inp = document.getElementById('answer-cm');
       inp.value = '';
-      inp.focus();
+      // 모바일에서 자동 포커스는 키보드를 강제로 띄우므로 생략
 
     } else {
-      // 센치→인치: 풀에서 랜덤 선택
       const item = cmToInchPool[randInt(0, cmToInchPool.length - 1)];
 
       if (item.type === 'natural') {
-        // 자연수 cm → 가장 가까운 1/8 인치
         const cm = item.cm;
         const exactInch = cm / INCH_TO_CM;
         const ansWhole = Math.floor(exactInch);
         const ansFrac = closestFrac(exactInch - ansWhole);
         correctInchVal = ansWhole + ansFrac.val;
-
         document.getElementById('problem-label').textContent = 'cm';
         document.getElementById('problem-value').textContent = `${cm} cm`;
         currentHint = `힌트: ${cm} ÷ 2.54 ≈ ${exactInch.toFixed(3)} → ${ansWhole}인치 ${fracLabel(ansFrac)}`;
-
       } else {
-        // 1/8 인치 단위 cm → 해당 인치값이 정답
         correctInchVal = item.inchVal;
         const cmDisplay = item.cm.toFixed(2);
         document.getElementById('problem-label').textContent = 'cm';
@@ -370,14 +352,10 @@
         currentHint = `힌트: ${cmDisplay} ÷ 2.54 = ${item.inchVal.toFixed(4)} → ${item.inchWhole}인치 ${fracLabel(item.inchFrac)}`;
       }
 
-      const inp = document.getElementById('answer-whole');
-      inp.value = '';
+      document.getElementById('answer-whole').value = '';
       document.getElementById('answer-frac').value = '0';
-      inp.focus();
     }
   }
-
-  // ---------- 정답 확인 ----------
 
   function checkAnswer() {
     let userInch;
@@ -390,7 +368,6 @@
         showFeedback('0~150 사이의 숫자를 입력해주세요', 'wrong'); return;
       }
       userInch = cmVal / INCH_TO_CM;
-
     } else {
       const wholeRaw = document.getElementById('answer-whole').value;
       if (wholeRaw === '') { showFeedback('인치 정수를 입력해주세요', 'wrong'); return; }
@@ -402,10 +379,7 @@
       userInch = wholeVal + fracVal;
     }
 
-    // 허용 오차: 1/16인치 (1/8 간격의 절반)
     const diff = Math.abs(userInch - correctInchVal);
-
-    // 정답 표현 문자열 만들기
     const ansWhole = Math.floor(correctInchVal);
     const ansFrac = closestFrac(correctInchVal - ansWhole);
     const correctInchStr = ansWhole === 0 && ansFrac.val === 0
@@ -433,13 +407,10 @@
     el.className = 'feedback ' + cls;
   }
 
-  // ---------- 화면 전환 ----------
-
   function startPractice() {
     score = 0;
     timeLeft = totalTime;
     cmToInchPool = buildCmToInchPool();
-
     showScreen('practice');
     document.getElementById('progress-text').textContent = '맞은 개수: 0';
 
