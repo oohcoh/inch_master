@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>단위 변환 연습</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f5f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+  .container {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 480px;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen { display: none; width: 100%; flex-direction: column; align-items: center; }
+  .screen.active { display: flex; }
+
+  h1 { font-size: 24px; font-weight: 600; color: #1d1d1f; margin-bottom: 2rem; text-align: center; }
+  h2 { font-size: 20px; font-weight: 600; color: #1d1d1f; margin-bottom: 1.5rem; text-align: center; }
+
+  /* 토글 버튼 */
+  .toggle-group { display: flex; gap: 12px; margin-bottom: 2rem; }
+  .toggle-btn {
+    padding: 12px 22px; border-radius: 12px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #6e6e73; font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .toggle-btn.selected { background: #e8f1ff; color: #0066cc; border-color: #0066cc; }
+  .toggle-btn:hover:not(.selected) { background: #f5f5f7; }
+
+  /* 시간 설정 */
+  .time-setting { width: 100%; margin-bottom: 2rem; }
+  .time-setting-label { font-size: 13px; color: #8e8e93; margin-bottom: 10px; text-align: center; }
+  .time-options { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .time-btn {
+    padding: 8px 18px; border-radius: 20px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #6e6e73; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .time-btn.selected { background: #e8f1ff; color: #0066cc; border-color: #0066cc; }
+  .time-btn:hover:not(.selected) { background: #f5f5f7; }
+
+  /* 공통 버튼 */
+  .primary-btn {
+    padding: 13px 48px; border-radius: 12px; border: none;
+    background: #0066cc; color: #ffffff; font-size: 16px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  .primary-btn:hover { background: #0055aa; }
+  .primary-btn:active { transform: scale(0.97); }
+  .secondary-btn {
+    padding: 12px 28px; border-radius: 12px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #1d1d1f; font-size: 15px; font-weight: 500;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  .secondary-btn:hover { background: #f5f5f7; }
+  .secondary-btn:active { transform: scale(0.97); }
+  .stop-btn {
+    padding: 8px 20px; border-radius: 10px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #6e6e73; font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  .stop-btn:hover { background: #fff0f0; color: #ff3b30; border-color: #ff3b30; }
+  .stop-btn:active { transform: scale(0.97); }
+
+  /* 타이머 */
+  .practice-header { width: 100%; display: flex; flex-direction: column; margin-bottom: 0.5rem; }
+  .header-top { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .timer-bar-bg { width: 100%; height: 6px; background: #e5e5ea; border-radius: 3px; overflow: hidden; }
+  .timer-bar { height: 100%; background: #0066cc; border-radius: 3px; transition: width 1s linear, background 0.5s; }
+  .timer-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; margin-top: 6px; }
+  .timer-text { font-size: 14px; color: #6e6e73; }
+  .progress-text { font-size: 14px; color: #6e6e73; font-weight: 500; }
+
+  /* 문제 박스 */
+  .problem-box {
+    background: #f5f5f7; border-radius: 16px; padding: 2rem 3rem;
+    margin-bottom: 1.75rem; text-align: center; width: 100%;
+  }
+  .problem-label { font-size: 13px; color: #8e8e93; margin-bottom: 8px; }
+  .problem-value { font-size: 34px; font-weight: 600; color: #1d1d1f; }
+
+  /* 입력 공통 */
+  input[type="number"] {
+    padding: 11px 14px; font-size: 20px; font-weight: 500; border-radius: 10px;
+    border: 1.5px solid #d1d1d6; background: #ffffff; color: #1d1d1f;
+    font-family: inherit; text-align: right;
+    -moz-appearance: textfield; appearance: textfield; transition: border-color 0.15s;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"]:focus { outline: none; border-color: #0066cc; box-shadow: 0 0 0 3px rgba(0,102,204,0.12); }
+
+  /* 인치→센치 입력 */
+  .answer-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  #answer-cm { width: 130px; }
+  .unit-label { font-size: 15px; color: #6e6e73; }
+
+  /* 센치→인치 입력 */
+  .inch-answer-row { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; justify-content: center; }
+  #answer-whole { width: 90px; }
+  .inch-unit { font-size: 15px; color: #6e6e73; white-space: nowrap; }
+  .frac-select {
+    padding: 11px 10px; font-size: 16px; font-weight: 500; border-radius: 10px;
+    border: 1.5px solid #d1d1d6; background: #ffffff; color: #1d1d1f;
+    font-family: inherit; cursor: pointer; transition: border-color 0.15s;
+  }
+  .frac-select:focus { outline: none; border-color: #0066cc; box-shadow: 0 0 0 3px rgba(0,102,204,0.12); }
+
+  .confirm-btn {
+    padding: 11px 22px; border-radius: 10px; border: 1.5px solid #d1d1d6;
+    background: #ffffff; color: #1d1d1f; font-size: 15px; font-weight: 500;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  .confirm-btn:hover { background: #f5f5f7; }
+  .confirm-btn:active { transform: scale(0.97); }
+
+  /* 피드백 */
+  .feedback { font-size: 14px; min-height: 22px; text-align: center; font-weight: 500; }
+  .feedback.correct { color: #34c759; }
+  .feedback.wrong { color: #ff3b30; }
+  .hint-text { font-size: 12px; color: #8e8e93; margin-top: 6px; text-align: center; min-height: 18px; }
+
+  /* 결과 */
+  .score-box { text-align: center; margin-bottom: 2rem; }
+  .score-num { font-size: 64px; font-weight: 700; color: #0066cc; }
+  .score-label { font-size: 16px; color: #6e6e73; margin-top: 6px; }
+  .mode-badge {
+    font-size: 13px; color: #0066cc; background: #e8f1ff;
+    padding: 4px 14px; border-radius: 20px; margin-bottom: 2rem;
+  }
+  .action-row { display: flex; gap: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 1단계: 메인화면 -->
+  <div id="screen-main" class="screen active">
+    <h1>단위 변환 연습</h1>
+    <div class="toggle-group">
+      <button class="toggle-btn selected" id="btn-inch-to-cm" onclick="selectMode('inch-to-cm')">인치 → 센치</button>
+      <button class="toggle-btn" id="btn-cm-to-inch" onclick="selectMode('cm-to-inch')">센치 → 인치</button>
+    </div>
+    <div class="time-setting">
+      <div class="time-setting-label">제한 시간</div>
+      <div class="time-options">
+        <button class="time-btn" onclick="selectTime(60)">60초</button>
+        <button class="time-btn selected" onclick="selectTime(120)">120초</button>
+        <button class="time-btn" onclick="selectTime(180)">180초</button>
+        <button class="time-btn" onclick="selectTime(300)">300초</button>
+      </div>
+    </div>
+    <button class="primary-btn" onclick="startPractice()">시작</button>
+  </div>
+
+  <!-- 2단계: 연습화면 -->
+  <div id="screen-practice" class="screen">
+    <div class="practice-header">
+      <div class="header-top">
+        <button class="stop-btn" onclick="stopPractice()">■ 중지</button>
+      </div>
+      <div class="timer-bar-bg"><div class="timer-bar" id="timer-bar"></div></div>
+      <div class="timer-row">
+        <span class="timer-text" id="timer-text">120초</span>
+        <span class="progress-text" id="progress-text">맞은 개수: 0</span>
+      </div>
+    </div>
+
+    <div class="problem-box">
+      <div class="problem-label" id="problem-label">인치</div>
+      <div class="problem-value" id="problem-value">-</div>
+    </div>
+
+    <!-- 인치→센치: 정수 cm 입력 -->
+    <div class="answer-row" id="row-inch-to-cm">
+      <input type="number" id="answer-cm" min="0" max="150" step="1" />
+      <span class="unit-label">cm</span>
+      <button class="confirm-btn" onclick="checkAnswer()">확인</button>
+    </div>
+
+    <!-- 센치→인치: 정수 + 분수 드롭다운 -->
+    <div class="inch-answer-row" id="row-cm-to-inch" style="display:none;">
+      <input type="number" id="answer-whole" min="0" max="59" step="1" />
+      <span class="inch-unit">인치</span>
+      <select class="frac-select" id="answer-frac">
+        <option value="0">0 (없음)</option>
+        <option value="0.125">1/8</option>
+        <option value="0.25">1/4</option>
+        <option value="0.375">3/8</option>
+        <option value="0.5">1/2</option>
+        <option value="0.625">5/8</option>
+        <option value="0.75">3/4</option>
+        <option value="0.875">7/8</option>
+      </select>
+      <button class="confirm-btn" onclick="checkAnswer()">확인</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="hint-text" id="hint-text"></div>
+  </div>
+
+  <!-- 3단계: 결과화면 -->
+  <div id="screen-result" class="screen">
+    <h2>연습 완료!</h2>
+    <div class="score-box">
+      <div class="score-num" id="result-score">0</div>
+      <div class="score-label">문제를 맞췄습니다</div>
+    </div>
+    <div class="mode-badge" id="result-mode"></div>
+    <div class="action-row">
+      <button class="primary-btn" onclick="retryPractice()">다시 시도</button>
+      <button class="secondary-btn" onclick="goHome()">메인으로</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const FRACTIONS = [
+    {num:0, den:1,  val:0},
+    {num:1, den:8,  val:1/8},
+    {num:1, den:4,  val:1/4},
+    {num:3, den:8,  val:3/8},
+    {num:1, den:2,  val:1/2},
+    {num:5, den:8,  val:5/8},
+    {num:3, den:4,  val:3/4},
+    {num:7, den:8,  val:7/8}
+  ];
+  // 드롭다운에서 선택 가능한 분수 (0 포함)
+  const FRAC_OPTIONS = [0, 1/8, 1/4, 3/8, 1/2, 5/8, 3/4, 7/8];
+
+  const INCH_TO_CM = 2.54;
+
+  let mode = 'inch-to-cm';
+  let totalTime = 120;
+  let timeLeft = 120;
+  let timerInterval = null;
+  let correctInchVal = 0;
+  let currentHint = '';
+  let score = 0;
+
+  // ---------- 메인화면 ----------
+
+  function selectMode(m) {
+    mode = m;
+    document.getElementById('btn-inch-to-cm').classList.toggle('selected', m === 'inch-to-cm');
+    document.getElementById('btn-cm-to-inch').classList.toggle('selected', m === 'cm-to-inch');
+  }
+
+  function selectTime(t) {
+    totalTime = t;
+    document.querySelectorAll('.time-btn').forEach(b => {
+      b.classList.toggle('selected', b.textContent === t + '초');
+    });
+  }
+
+  // ---------- 문제 생성 ----------
+
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  // 1/8 단위 분수 중 가장 가까운 것 반환 (0 포함)
+  function closestFrac(fracPart) {
+    let best = FRACTIONS[0];
+    let bestDiff = Math.abs(fracPart - FRACTIONS[0].val);
+    for (let i = 1; i < FRACTIONS.length; i++) {
+      const d = Math.abs(fracPart - FRACTIONS[i].val);
+      if (d < bestDiff) { bestDiff = d; best = FRACTIONS[i]; }
+    }
+    return best;
+  }
+
+  function fracLabel(f) {
+    if (f.val === 0) return '0';
+    return `${f.num}/${f.den}`;
+  }
+
+  // 센치→인치 문제 풀(pool) 생성
+  // 풀 1: 0~150 자연수 cm
+  // 풀 2: 0인치 ~ 59인치를 1/8 단위로 (정수 whole=0..59, frac=0..7/8) → cm 소수점 2자리
+  function buildCmToInchPool() {
+    const pool = [];
+    // 풀 1: 자연수 cm (0~150)
+    for (let cm = 0; cm <= 150; cm++) {
+      pool.push({ type: 'natural', cm: cm });
+    }
+    // 풀 2: 1/8 인치 단위 (whole 0~59, frac 8종)
+    for (let w = 0; w <= 59; w++) {
+      for (let fi = 0; fi < FRACTIONS.length; fi++) {
+        const inchVal = w + FRACTIONS[fi].val;
+        const cmVal = inchVal * INCH_TO_CM;
+        // 자연수와 겹치는 경우(소수점 없는 경우) 제외 — 풀 1에 이미 있음
+        // (cmVal이 정수면 자연수 풀과 중복되므로 풀 2에서는 제외)
+        const isInteger = Math.abs(cmVal - Math.round(cmVal)) < 0.001;
+        if (!isInteger) {
+          pool.push({ type: 'inch', inchWhole: w, inchFrac: FRACTIONS[fi], inchVal: inchVal, cm: cmVal });
+        }
+      }
+    }
+    return pool;
+  }
+
+  let cmToInchPool = [];
+
+  function generateProblem() {
+    document.getElementById('hint-text').textContent = '';
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+
+    if (mode === 'inch-to-cm') {
+      // 인치→센치: whole 0~59, frac 1/8~7/8, 150cm 이하
+      let whole, frac, inchVal, cmVal;
+      do {
+        whole = randInt(0, 59);
+        frac = FRACTIONS[randInt(1, 7)]; // 분수 부분은 1/8~7/8
+        inchVal = whole + frac.val;
+        cmVal = inchVal * INCH_TO_CM;
+      } while (cmVal > 150);
+
+      correctInchVal = inchVal;
+      const display = whole === 0
+        ? `${frac.num}/${frac.den} 인치`
+        : `${whole}인치 ${frac.num}/${frac.den}`;
+      document.getElementById('problem-label').textContent = '인치';
+      document.getElementById('problem-value').textContent = display;
+      currentHint = `힌트: (${whole} + ${frac.num}/${frac.den}) × 2.54 = ${cmVal.toFixed(2)} → ${Math.round(cmVal)} cm`;
+
+      const inp = document.getElementById('answer-cm');
+      inp.value = '';
+      inp.focus();
+
+    } else {
+      // 센치→인치: 풀에서 랜덤 선택
+      const item = cmToInchPool[randInt(0, cmToInchPool.length - 1)];
+
+      if (item.type === 'natural') {
+        // 자연수 cm → 가장 가까운 1/8 인치
+        const cm = item.cm;
+        const exactInch = cm / INCH_TO_CM;
+        const ansWhole = Math.floor(exactInch);
+        const ansFrac = closestFrac(exactInch - ansWhole);
+        correctInchVal = ansWhole + ansFrac.val;
+
+        document.getElementById('problem-label').textContent = 'cm';
+        document.getElementById('problem-value').textContent = `${cm} cm`;
+        currentHint = `힌트: ${cm} ÷ 2.54 ≈ ${exactInch.toFixed(3)} → ${ansWhole}인치 ${fracLabel(ansFrac)}`;
+
+      } else {
+        // 1/8 인치 단위 cm → 해당 인치값이 정답
+        correctInchVal = item.inchVal;
+        const cmDisplay = item.cm.toFixed(2);
+        document.getElementById('problem-label').textContent = 'cm';
+        document.getElementById('problem-value').textContent = `${cmDisplay} cm`;
+        currentHint = `힌트: ${cmDisplay} ÷ 2.54 = ${item.inchVal.toFixed(4)} → ${item.inchWhole}인치 ${fracLabel(item.inchFrac)}`;
+      }
+
+      const inp = document.getElementById('answer-whole');
+      inp.value = '';
+      document.getElementById('answer-frac').value = '0';
+      inp.focus();
+    }
+  }
+
+  // ---------- 정답 확인 ----------
+
+  function checkAnswer() {
+    let userInch;
+
+    if (mode === 'inch-to-cm') {
+      const raw = document.getElementById('answer-cm').value;
+      if (raw === '') { showFeedback('숫자를 입력해주세요', 'wrong'); return; }
+      const cmVal = parseInt(raw, 10);
+      if (isNaN(cmVal) || cmVal < 0 || cmVal > 150) {
+        showFeedback('0~150 사이의 숫자를 입력해주세요', 'wrong'); return;
+      }
+      userInch = cmVal / INCH_TO_CM;
+
+    } else {
+      const wholeRaw = document.getElementById('answer-whole').value;
+      if (wholeRaw === '') { showFeedback('인치 정수를 입력해주세요', 'wrong'); return; }
+      const wholeVal = parseInt(wholeRaw, 10);
+      if (isNaN(wholeVal) || wholeVal < 0) {
+        showFeedback('올바른 정수를 입력해주세요', 'wrong'); return;
+      }
+      const fracVal = parseFloat(document.getElementById('answer-frac').value);
+      userInch = wholeVal + fracVal;
+    }
+
+    // 허용 오차: 1/16인치 (1/8 간격의 절반)
+    const diff = Math.abs(userInch - correctInchVal);
+
+    // 정답 표현 문자열 만들기
+    const ansWhole = Math.floor(correctInchVal);
+    const ansFrac = closestFrac(correctInchVal - ansWhole);
+    const correctInchStr = ansWhole === 0 && ansFrac.val === 0
+      ? '0인치'
+      : `${ansWhole}인치 ${fracLabel(ansFrac)}`;
+    const correctCmStr = `${Math.round(correctInchVal * INCH_TO_CM)} cm`;
+
+    if (diff <= 0.0625) {
+      score++;
+      document.getElementById('progress-text').textContent = `맞은 개수: ${score}`;
+      const correctStr = mode === 'inch-to-cm' ? correctCmStr : correctInchStr;
+      showFeedback(`정답! (${correctStr})`, 'correct');
+      setTimeout(generateProblem, 900);
+    } else {
+      const correctStr = mode === 'inch-to-cm' ? correctCmStr : correctInchStr;
+      showFeedback(`틀렸습니다. 정답: ${correctStr}`, 'wrong');
+      document.getElementById('hint-text').textContent = currentHint;
+      setTimeout(generateProblem, 2200);
+    }
+  }
+
+  function showFeedback(msg, cls) {
+    const el = document.getElementById('feedback');
+    el.textContent = msg;
+    el.className = 'feedback ' + cls;
+  }
+
+  // ---------- 화면 전환 ----------
+
+  function startPractice() {
+    score = 0;
+    timeLeft = totalTime;
+    cmToInchPool = buildCmToInchPool();
+
+    showScreen('practice');
+    document.getElementById('progress-text').textContent = '맞은 개수: 0';
+
+    if (mode === 'inch-to-cm') {
+      document.getElementById('row-inch-to-cm').style.display = 'flex';
+      document.getElementById('row-cm-to-inch').style.display = 'none';
+    } else {
+      document.getElementById('row-inch-to-cm').style.display = 'none';
+      document.getElementById('row-cm-to-inch').style.display = 'flex';
+    }
+
+    generateProblem();
+    updateTimer();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimer();
+      if (timeLeft <= 0) endPractice();
+    }, 1000);
+
+    document.getElementById('answer-cm').onkeydown    = e => { if (e.key === 'Enter') checkAnswer(); };
+    document.getElementById('answer-whole').onkeydown = e => { if (e.key === 'Enter') checkAnswer(); };
+    document.getElementById('answer-frac').onkeydown  = e => { if (e.key === 'Enter') checkAnswer(); };
+  }
+
+  function stopPractice() {
+    clearInterval(timerInterval);
+    showScreen('main');
+  }
+
+  function updateTimer() {
+    const pct = (timeLeft / totalTime) * 100;
+    const bar = document.getElementById('timer-bar');
+    bar.style.width = pct + '%';
+    bar.style.background = timeLeft <= 30 ? '#ff3b30' : timeLeft <= 60 ? '#ff9500' : '#0066cc';
+    document.getElementById('timer-text').textContent = `${timeLeft}초`;
+  }
+
+  function endPractice() {
+    clearInterval(timerInterval);
+    document.getElementById('result-score').textContent = score;
+    document.getElementById('result-mode').textContent =
+      mode === 'inch-to-cm' ? '인치 → 센치 모드' : '센치 → 인치 모드';
+    showScreen('result');
+  }
+
+  function retryPractice() { startPractice(); }
+  function goHome() { clearInterval(timerInterval); showScreen('main'); }
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+  }
+</script>
+</body>
+</html>
